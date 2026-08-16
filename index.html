@@ -298,66 +298,181 @@ function v(id) { var el = document.getElementById(id); return el ? el.value.trim
 function construirPDF() {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({unit:'mm',format:'a4'});
-  var W=210, ml=18, mr=18, cw=W-ml-mr, y=0;
+  var W=210, ml=16, mr=16, cw=W-ml-mr, y=0;
   var navy=[7,17,31], navy2=[11,25,41], sky=[126,184,255], skyDim=[26,58,107];
   var gold=[201,168,76], goldDim=[58,42,8];
-  var blanco=[221,229,240], soft=[122,144,170], borde=[25,45,75];
+  var blanco=[221,229,240], soft=[110,132,158], dim=[65,90,118], text_dim=[160,180,205], borde=[20,40,70];
 
-  function chk(n){ n=n||12; if(y+n>275){doc.addPage();doc.setFillColor.apply(doc,navy);doc.rect(0,0,W,297,'F');y=22;} }
+  function chk(n){ n=n||12; if(y+n>275){doc.addPage();bg();y=24;} }
 
-  doc.setFillColor.apply(doc,navy);doc.rect(0,0,W,297,'F');
-  doc.setFillColor.apply(doc,navy2);doc.rect(0,0,W,55,'F');
-  doc.setFillColor.apply(doc,gold);doc.rect(0,0,W,2,'F');
-  doc.setFillColor.apply(doc,goldDim);doc.roundedRect(ml,10,56,9,2,2,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor.apply(doc,gold);
-  doc.text('STRENGTHLAB',ml+4,16);
-  doc.setFontSize(21);doc.setTextColor.apply(doc,blanco);doc.text('Check-in · Mes 1',ml,34);
-  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor.apply(doc,soft);
-  doc.text('Evaluación del primer mes de tu plan',ml,44);
-  doc.text(new Date().toLocaleDateString('es',{day:'2-digit',month:'long',year:'numeric'}),W-mr,44,{align:'right'});
-  doc.setDrawColor.apply(doc,goldDim);doc.setLineWidth(0.3);doc.line(ml,54,W-mr,54);
-  y=68;
+  function bg(){
+    // Page background — pure dark navy
+    doc.setFillColor(7,17,31); doc.rect(0,0,W,297,'F');
+    // Subtle left margin accent
+    doc.setFillColor(18,38,65); doc.rect(0,0,8,297,'F');
+  }
 
-  var nombre=v('nombre')||'Sin nombre';
-  doc.setFillColor.apply(doc,goldDim);doc.roundedRect(ml,y-7,cw,18,3,3,'F');
-  doc.setFillColor.apply(doc,gold);doc.rect(ml,y-7,3,18,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor.apply(doc,blanco);
-  doc.text(nombre,ml+10,y+7);y+=24;
+  // ── COVER PAGE ──
+  bg();
 
-  function sec(t,g){
-    chk(20);y+=8;
-    var col=g?gold:sky, dim=g?goldDim:skyDim;
-    doc.setFillColor.apply(doc,dim);doc.roundedRect(ml,y-3,cw,12,2,2,'F');
-    doc.setFillColor.apply(doc,col);doc.rect(ml,y-3,2,12,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor.apply(doc,col);
-    doc.text(t.toUpperCase(),ml+7,y+5);y+=16;
+  // Full-width header gradient block
+  doc.setFillColor(11,25,41); doc.rect(0,0,W,80,'F');
+
+  // Top accent line (gold or sky depending on file)
+  doc.setFillColor.apply(doc,gold); doc.rect(0,0,W,3,'F');
+
+  // Brand wordmark
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7); doc.setCharSpace(3);
+  doc.setTextColor.apply(doc, [100,78,28]);
+  doc.text('STRENGTHLAB', ml+1, 18);
+  doc.setCharSpace(0);
+
+  // Separator dot
+  doc.setFillColor.apply(doc, [100,78,28][0],[100,78,28][1],[100,78,28][2]);
+  // small rule
+  doc.setDrawColor.apply(doc,gold);
+  doc.setLineWidth(0.15);
+  doc.line(ml, 22, ml+28, 22);
+
+  // Main title
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(28);
+  doc.setTextColor.apply(doc, blanco);
+  doc.text('Check-in · Mes 1', ml, 46);
+
+  // Subtitle
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor.apply(doc, soft);
+  doc.text('Evaluación del primer mes de tu plan', ml, 57);
+
+  // Date — right aligned
+  var fecha = new Date().toLocaleDateString('es',{day:'2-digit',month:'long',year:'numeric'});
+  doc.setFontSize(8);
+  doc.setTextColor.apply(doc, dim);
+  doc.text(fecha, W-mr, 57, {align:'right'});
+
+  // Horizontal rule below header
+  doc.setDrawColor.apply(doc,goldDim);
+  doc.setLineWidth(0.2);
+  doc.line(ml, 68, W-mr, 68);
+
+  y = 82;
+
+  // ── NOMBRE CARD ──
+  var nombre = v('nombre') || 'Sin nombre';
+  // Card bg
+  doc.setFillColor(11,25,41); doc.roundedRect(ml, y, cw, 22, 2, 2, 'F');
+  // Left accent bar
+  doc.setFillColor.apply(doc,gold); doc.roundedRect(ml, y, 3, 22, 1, 1, 'F');
+  // Label
+  doc.setFont('helvetica','normal'); doc.setFontSize(7);
+  doc.setTextColor.apply(doc, dim);
+  doc.text('CLIENTE', ml+10, y+8);
+  // Name
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.setTextColor.apply(doc, blanco);
+  doc.text(nombre, ml+10, y+17);
+  y += 32;
+
+  // ── SECTION HEADER ──
+  function sec(title, useGold) {
+    chk(28); y += 10;
+    var col = useGold ? gold : gold;
+    // Rule before label
+    doc.setDrawColor.apply(doc, col);
+    doc.setLineWidth(0.15);
+    doc.line(ml, y, ml+cw, y);
+    y += 5;
+    doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.setTextColor.apply(doc, col);
+    // Slight char spacing for caps feel
+    doc.text(title.toUpperCase(), ml, y);
+    y += 8;
   }
-  function fila(l,val){
-    chk(13);
-    doc.setFillColor.apply(doc,navy2);doc.roundedRect(ml,y,cw,11,2,2,'F');
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor.apply(doc,soft);
-    doc.text(l,ml+4,y+7.5);
-    doc.setFont('helvetica','bold');doc.setTextColor.apply(doc,blanco);
-    doc.text(val||'—',W-mr-4,y+7.5,{align:'right'});y+=13;
+
+  // ── METRIC ROW (label + bar + value) ──
+  function bar(label, key, mx) {
+    mx = mx || 5; chk(14);
+    var val = valores[key] || 0;
+    // Label
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, soft);
+    doc.text(label, ml, y);
+    // Track
+    var useGold_ctx_bar = useGold_ctx; var bx = ml+92, bw = 52, bh = 4;
+    doc.setFillColor(18,38,65); doc.roundedRect(bx, y-bh+0.5, bw, bh, 1,1,'F');
+    // Fill
+    if (val > 0) {
+      var col = useGold_ctx ? gold : gold;
+      doc.setFillColor.apply(doc, col);
+      doc.roundedRect(bx, y-bh+0.5, bw*(val/mx), bh, 1,1,'F');
+    }
+    // Badge value
+    doc.setFillColor(18,38,65); doc.roundedRect(bx+bw+3, y-bh+0.5, 14, bh, 1,1,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.setTextColor.apply(doc, blanco);
+    doc.text(val+'/'+mx, bx+bw+10, y, {align:'center'});
+    y += 10;
   }
-  function txt(l,val){
-    if(!val)return;chk(18);
-    if(l){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor.apply(doc,soft);doc.text(l,ml,y);y+=5;}
-    var lines=doc.splitTextToSize(val,cw);
-    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor.apply(doc,blanco);
-    lines.forEach(function(ln){chk(6);doc.text(ln,ml,y);y+=5;});
-    doc.setDrawColor.apply(doc,borde);doc.line(ml,y+1,ml+cw,y+1);y+=8;
+
+  // ── KEY-VALUE ROW ──
+  function fila(label, val) {
+    chk(12); 
+    doc.setFont('helvetica','normal'); doc.setFontSize(8);
+    doc.setTextColor.apply(doc, dim);
+    doc.text(label, ml, y);
+    // Value badge
+    var vtext = val || '—';
+    var vw = Math.min(doc.getTextWidth(vtext)+8, cw*0.55);
+    doc.setFillColor(14,30,52); doc.roundedRect(W-mr-vw, y-5, vw, 7, 1,1,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.setTextColor.apply(doc, blanco);
+    doc.text(vtext, W-mr-4, y, {align:'right'});
+    y += 11;
   }
-  function bar(l,key,mx){
-    mx=mx||5;chk(14);
-    var val=valores[key]||0;
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor.apply(doc,soft);doc.text(l,ml,y);
-    var bx=ml+104,bw=cw-108;
-    doc.setFillColor.apply(doc,borde);doc.roundedRect(bx,y-4.5,bw,5,2,2,'F');
-    if(val>0){doc.setFillColor.apply(doc,sky);doc.roundedRect(bx,y-4.5,bw*(val/mx),5,2,2,'F');}
-    doc.setFont('helvetica','bold');doc.setTextColor.apply(doc,blanco);
-    doc.text(val+'/'+mx,bx+bw+4,y);y+=10;
+
+  // ── TEXT BLOCK ──
+  function txt(label, val) {
+    if (!val) return; chk(20);
+    // Label
+    if (label) {
+      doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+      doc.setTextColor.apply(doc, dim);
+      doc.text(label, ml, y); y += 5;
+    }
+    // Text block bg
+    var lines = doc.splitTextToSize(val, cw-8);
+    var bh = lines.length * 5 + 8;
+    doc.setFillColor(11,25,41); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, text_dim);
+    lines.forEach(function(ln){ chk(6); doc.text(ln, ml+5, y+3); y+=5; });
+    y += 10;
   }
+
+  // ── GOLD TEXT BLOCK (psico) ──
+  function txtG(label, val) {
+    if (!val) return; chk(24);
+    // Label with gold dot
+    doc.setFillColor.apply(doc, gold); doc.circle(ml+2, y-1, 1.2, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.setTextColor.apply(doc, gold);
+    doc.text(label, ml+6, y); y += 5;
+    // Content
+    var lines = doc.splitTextToSize(val, cw-8);
+    var bh = lines.length*5+8;
+    doc.setFillColor(20,15,5); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
+    doc.setDrawColor(58,42,8); doc.setLineWidth(0.15);
+    doc.roundedRect(ml, y-2, cw, bh, 2,2,'S');
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor(180,155,100);
+    lines.forEach(function(ln){ chk(6); doc.text(ln,ml+5,y+3); y+=5; });
+    y += 10;
+  }
+
+  var useGold_ctx = false;
 
   sec('El servicio');
   bar('Calificación del acompañamiento','acomp');
@@ -395,6 +510,7 @@ function construirPDF() {
     doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición',ml,292);
     doc.text(i+' / '+tp,W-mr,292,{align:'right'});
   }
+
   return doc;
 }
 
