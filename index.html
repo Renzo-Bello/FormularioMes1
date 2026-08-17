@@ -394,7 +394,7 @@ function construirPDF() {
     for (var d=0; d<mx; d++) {
       var filled = d < val;
       doc.setFillColor.apply(doc, filled ? accent : faint);
-      doc.circle(bx + d*(bw/mx) + 2, y-1.5, 1.8, 'F');
+      doc.ellipse(bx + d*(bw/mx) + 2, y-1.5, 1.8, 1.8, 'F');
     }
     // Value text
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
