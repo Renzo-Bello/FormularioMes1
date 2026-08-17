@@ -299,180 +299,152 @@ function construirPDF() {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({unit:'mm',format:'a4'});
   var W=210, ml=16, mr=16, cw=W-ml-mr, y=0;
-  var navy=[7,17,31], navy2=[11,25,41], sky=[126,184,255], skyDim=[26,58,107];
+  var navy=[7,17,31], navy2=[11,25,41];
+  var sky=[126,184,255], skyDim=[26,58,107];
   var gold=[201,168,76], goldDim=[58,42,8];
-  var blanco=[221,229,240], soft=[110,132,158], dim=[65,90,118], text_dim=[160,180,205], borde=[20,40,70];
+  var blanco=[221,229,240], soft=[110,132,158], dim=[65,90,118];
+  var text_dim=[160,180,205], borde=[20,40,70];
+  var accent=gold, accentDim=goldDim;
 
-  function chk(n){ n=n||12; if(y+n>275){doc.addPage();bg();y=24;} }
-
-  function bg(){
-    // Page background — pure dark navy
+  function pg() {
     doc.setFillColor(7,17,31); doc.rect(0,0,W,297,'F');
-    // Subtle left margin accent
-    doc.setFillColor(18,38,65); doc.rect(0,0,8,297,'F');
+    doc.setFillColor(14,30,52); doc.rect(0,0,6,297,'F');
   }
 
-  // ── COVER PAGE ──
-  bg();
+  function chk(n) {
+    n=n||12;
+    if (y+n>278) { doc.addPage(); pg(); y=22; }
+  }
 
-  // Full-width header gradient block
-  doc.setFillColor(11,25,41); doc.rect(0,0,W,80,'F');
+  // ── PAGE 1 HEADER ──
+  pg();
+  doc.setFillColor(10,22,38); doc.rect(0,0,W,75,'F');
+  doc.setFillColor.apply(doc, accent); doc.rect(0,0,W,2.5,'F');
 
-  // Top accent line (gold or sky depending on file)
-  doc.setFillColor.apply(doc,gold); doc.rect(0,0,W,3,'F');
-
-  // Brand wordmark
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(7); doc.setCharSpace(3);
+  // Brand label
+  doc.setFont('helvetica','bold'); doc.setFontSize(6.5);
   doc.setTextColor.apply(doc, [100,78,28]);
-  doc.text('STRENGTHLAB', ml+1, 18);
-  doc.setCharSpace(0);
+  doc.text('STRENGTHLAB', ml+1, 16);
 
-  // Separator dot
-  doc.setFillColor.apply(doc, [100,78,28][0],[100,78,28][1],[100,78,28][2]);
-  // small rule
-  doc.setDrawColor.apply(doc,gold);
-  doc.setLineWidth(0.15);
-  doc.line(ml, 22, ml+28, 22);
+  // Short rule
+  doc.setDrawColor.apply(doc, accentDim); doc.setLineWidth(0.2);
+  doc.line(ml, 19, ml+22, 19);
 
-  // Main title
-  doc.setFont('helvetica','bold');
-  doc.setFontSize(28);
+  // Title
+  doc.setFont('helvetica','bold'); doc.setFontSize(26);
   doc.setTextColor.apply(doc, blanco);
-  doc.text('Check-in · Mes 1', ml, 46);
+  doc.text('Check-in · Mes 1', ml, 42);
 
   // Subtitle
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(9);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
   doc.setTextColor.apply(doc, soft);
-  doc.text('Evaluación del primer mes de tu plan', ml, 57);
+  doc.text('Evaluación del primer mes de tu plan', ml, 53);
 
-  // Date — right aligned
-  var fecha = new Date().toLocaleDateString('es',{day:'2-digit',month:'long',year:'numeric'});
-  doc.setFontSize(8);
-  doc.setTextColor.apply(doc, dim);
-  doc.text(fecha, W-mr, 57, {align:'right'});
+  // Date
+  var fecha = new Date().toLocaleDateString('es', {day:'2-digit',month:'long',year:'numeric'});
+  doc.setFontSize(8); doc.setTextColor.apply(doc, dim);
+  doc.text(fecha, W-mr, 53, {align:'right'});
 
-  // Horizontal rule below header
-  doc.setDrawColor.apply(doc,goldDim);
-  doc.setLineWidth(0.2);
-  doc.line(ml, 68, W-mr, 68);
-
-  y = 82;
+  // Bottom rule of header
+  doc.setDrawColor.apply(doc, accentDim); doc.setLineWidth(0.15);
+  doc.line(ml, 63, W-mr, 63);
+  y = 76;
 
   // ── NOMBRE CARD ──
   var nombre = v('nombre') || 'Sin nombre';
-  // Card bg
-  doc.setFillColor(11,25,41); doc.roundedRect(ml, y, cw, 22, 2, 2, 'F');
-  // Left accent bar
-  doc.setFillColor.apply(doc,gold); doc.roundedRect(ml, y, 3, 22, 1, 1, 'F');
-  // Label
-  doc.setFont('helvetica','normal'); doc.setFontSize(7);
+  doc.setFillColor(10,22,38); doc.roundedRect(ml, y, cw, 20, 2, 2, 'F');
+  doc.setFillColor.apply(doc, accent); doc.rect(ml, y, 3, 20, 'F');
+  doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
   doc.setTextColor.apply(doc, dim);
-  doc.text('CLIENTE', ml+10, y+8);
-  // Name
-  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.text('CLIENTE', ml+9, y+7);
+  doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.setTextColor.apply(doc, blanco);
-  doc.text(nombre, ml+10, y+17);
-  y += 32;
+  doc.text(nombre, ml+9, y+15);
+  y += 28;
 
-  // ── SECTION HEADER ──
-  function sec(title, useGold) {
-    chk(28); y += 10;
-    var col = useGold ? gold : gold;
-    // Rule before label
-    doc.setDrawColor.apply(doc, col);
-    doc.setLineWidth(0.15);
-    doc.line(ml, y, ml+cw, y);
+  // ── SECTION ──
+  function sec(t, g) {
+    chk(24); y += 10;
+    var col = g ? gold : sky;
+    var cdim = g ? goldDim : skyDim;
+    doc.setDrawColor.apply(doc, col); doc.setLineWidth(0.15);
+    doc.line(ml, y, W-mr, y);
     y += 5;
     doc.setFont('helvetica','bold'); doc.setFontSize(7);
     doc.setTextColor.apply(doc, col);
-    // Slight char spacing for caps feel
-    doc.text(title.toUpperCase(), ml, y);
-    y += 8;
+    doc.text(t.toUpperCase(), ml, y);
+    y += 9;
   }
 
-  // ── METRIC ROW (label + bar + value) ──
+  // ── BAR METRIC ──
   function bar(label, key, mx) {
-    mx = mx || 5; chk(14);
+    mx = mx || 5; chk(13);
     var val = valores[key] || 0;
-    // Label
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
     doc.setTextColor.apply(doc, soft);
     doc.text(label, ml, y);
-    // Track
-    var useGold_ctx_bar = useGold_ctx; var bx = ml+92, bw = 52, bh = 4;
+    var bx=ml+92, bw=50, bh=3.5;
     doc.setFillColor(18,38,65); doc.roundedRect(bx, y-bh+0.5, bw, bh, 1,1,'F');
-    // Fill
-    if (val > 0) {
-      var col = useGold_ctx ? gold : gold;
-      doc.setFillColor.apply(doc, col);
+    if (val>0) {
+      doc.setFillColor.apply(doc, sky);
       doc.roundedRect(bx, y-bh+0.5, bw*(val/mx), bh, 1,1,'F');
     }
-    // Badge value
-    doc.setFillColor(18,38,65); doc.roundedRect(bx+bw+3, y-bh+0.5, 14, bh, 1,1,'F');
+    doc.setFillColor(14,28,50); doc.roundedRect(bx+bw+3, y-bh+0.5, 13, bh, 1,1,'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
     doc.setTextColor.apply(doc, blanco);
-    doc.text(val+'/'+mx, bx+bw+10, y, {align:'center'});
+    doc.text(val+'/'+mx, bx+bw+9.5, y, {align:'center'});
     y += 10;
   }
 
   // ── KEY-VALUE ROW ──
   function fila(label, val) {
-    chk(12); 
+    chk(11);
     doc.setFont('helvetica','normal'); doc.setFontSize(8);
     doc.setTextColor.apply(doc, dim);
     doc.text(label, ml, y);
-    // Value badge
     var vtext = val || '—';
-    var vw = Math.min(doc.getTextWidth(vtext)+8, cw*0.55);
-    doc.setFillColor(14,30,52); doc.roundedRect(W-mr-vw, y-5, vw, 7, 1,1,'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
     doc.setTextColor.apply(doc, blanco);
-    doc.text(vtext, W-mr-4, y, {align:'right'});
+    doc.text(vtext, W-mr, y, {align:'right'});
+    doc.setDrawColor(20,42,72); doc.setLineWidth(0.1);
+    doc.line(ml, y+2.5, W-mr, y+2.5);
     y += 11;
   }
 
   // ── TEXT BLOCK ──
   function txt(label, val) {
-    if (!val) return; chk(20);
-    // Label
+    if (!val) return; chk(18);
     if (label) {
       doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
       doc.setTextColor.apply(doc, dim);
       doc.text(label, ml, y); y += 5;
     }
-    // Text block bg
-    var lines = doc.splitTextToSize(val, cw-8);
-    var bh = lines.length * 5 + 8;
-    doc.setFillColor(11,25,41); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.setTextColor.apply(doc, text_dim);
-    lines.forEach(function(ln){ chk(6); doc.text(ln, ml+5, y+3); y+=5; });
-    y += 10;
-  }
-
-  // ── GOLD TEXT BLOCK (psico) ──
-  function txtG(label, val) {
-    if (!val) return; chk(24);
-    // Label with gold dot
-    doc.setFillColor.apply(doc, gold); doc.circle(ml+2, y-1, 1.2, 'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
-    doc.setTextColor.apply(doc, gold);
-    doc.text(label, ml+6, y); y += 5;
-    // Content
     var lines = doc.splitTextToSize(val, cw-8);
     var bh = lines.length*5+8;
-    doc.setFillColor(20,15,5); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
-    doc.setDrawColor(58,42,8); doc.setLineWidth(0.15);
-    doc.roundedRect(ml, y-2, cw, bh, 2,2,'S');
+    doc.setFillColor(10,22,38); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.setTextColor(180,155,100);
-    lines.forEach(function(ln){ chk(6); doc.text(ln,ml+5,y+3); y+=5; });
+    doc.setTextColor.apply(doc, text_dim);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml+5, y+3); y+=5; });
     y += 10;
   }
 
-  var useGold_ctx = false;
+  // ── GOLD TEXT BLOCK ──
+  function txtG(label, val) {
+    if (!val) return; chk(22);
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.setTextColor.apply(doc, gold);
+    doc.text('· '+label, ml, y); y += 5;
+    var lines = doc.splitTextToSize(val, cw-8);
+    var bh = lines.length*5+8;
+    doc.setFillColor(18,13,4); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
+    doc.setDrawColor(58,42,8); doc.setLineWidth(0.12);
+    doc.roundedRect(ml, y-2, cw, bh, 2,2,'S');
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor(175,148,92);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml+5, y+3); y+=5; });
+    y += 10;
+  }
+
 
   sec('El servicio');
   bar('Calificación del acompañamiento','acomp');
@@ -511,6 +483,18 @@ function construirPDF() {
     doc.text(i+' / '+tp,W-mr,292,{align:'right'});
   }
 
+
+  // ── FOOTER ──
+  var tp = doc.internal.getNumberOfPages();
+  for (var i=1; i<=tp; i++) {
+    doc.setPage(i);
+    doc.setFillColor(10,22,38); doc.rect(0,283,W,14,'F');
+    doc.setFillColor.apply(doc, accent); doc.rect(0,283,W,1,'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
+    doc.setTextColor.apply(doc, dim);
+    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición', ml+1, 291);
+    doc.text(i+' / '+tp, W-mr, 291, {align:'right'});
+  }
   return doc;
 }
 
