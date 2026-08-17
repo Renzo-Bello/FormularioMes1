@@ -298,151 +298,149 @@ function v(id) { var el = document.getElementById(id); return el ? el.value.trim
 function construirPDF() {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({unit:'mm',format:'a4'});
-  var W=210, ml=16, mr=16, cw=W-ml-mr, y=0;
-  var navy=[7,17,31], navy2=[11,25,41];
-  var sky=[126,184,255], skyDim=[26,58,107];
-  var gold=[201,168,76], goldDim=[58,42,8];
-  var blanco=[221,229,240], soft=[110,132,158], dim=[65,90,118];
-  var text_dim=[160,180,205], borde=[20,40,70];
-  var accent=gold, accentDim=goldDim;
+  var W=210, ml=20, mr=20, cw=W-ml-mr, y=0;
 
-  function pg() {
-    doc.setFillColor(7,17,31); doc.rect(0,0,W,297,'F');
-    doc.setFillColor(14,30,52); doc.rect(0,0,6,297,'F');
-  }
+  // Palette
+  var white  = [255,255,255];
+  var ink    = [18,24,32];
+  var ink2   = [38,48,60];
+  var muted  = [120,134,150];
+  var faint  = [220,224,230];
+  var rule   = [230,233,238];
+  var sky    = [126,184,255];
+  var gold   = [180,140,60];
+  var accent = gold;
 
   function chk(n) {
     n=n||12;
-    if (y+n>278) { doc.addPage(); pg(); y=22; }
+    if (y+n>270) { doc.addPage(); pageBg(); y=22; }
   }
 
-  // ── PAGE 1 HEADER ──
-  pg();
-  doc.setFillColor(10,22,38); doc.rect(0,0,W,75,'F');
-  doc.setFillColor.apply(doc, accent); doc.rect(0,0,W,2.5,'F');
+  function pageBg() {
+    doc.setFillColor.apply(doc, white);
+    doc.rect(0,0,W,297,'F');
+  }
 
-  // Brand label
-  doc.setFont('helvetica','bold'); doc.setFontSize(6.5);
-  doc.setTextColor.apply(doc, [100,78,28]);
-  doc.text('STRENGTHLAB', ml+1, 16);
+  // ── PAGE 1 ──
+  pageBg();
 
-  // Short rule
-  doc.setDrawColor.apply(doc, accentDim); doc.setLineWidth(0.2);
-  doc.line(ml, 19, ml+22, 19);
+  // Top accent stripe
+  doc.setFillColor.apply(doc, accent);
+  doc.rect(0, 0, W, 1, 'F');
+
+  // Brand
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('STRENGTHLAB  ·  @RENNZOLIFTS', ml, 14);
 
   // Title
-  doc.setFont('helvetica','bold'); doc.setFontSize(26);
-  doc.setTextColor.apply(doc, blanco);
-  doc.text('Check-in · Mes 1', ml, 42);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(22);
+  doc.setTextColor.apply(doc, ink);
+  doc.text('Check-in · Mes 1', ml, 32);
 
-  // Subtitle
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  doc.setTextColor.apply(doc, soft);
-  doc.text('Evaluación del primer mes de tu plan', ml, 53);
-
-  // Date
+  // Subtitle + date on same baseline
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('Evaluación del primer mes de tu plan', ml, 40);
   var fecha = new Date().toLocaleDateString('es', {day:'2-digit',month:'long',year:'numeric'});
-  doc.setFontSize(8); doc.setTextColor.apply(doc, dim);
-  doc.text(fecha, W-mr, 53, {align:'right'});
+  doc.text(fecha, W-mr, 40, {align:'right'});
 
-  // Bottom rule of header
-  doc.setDrawColor.apply(doc, accentDim); doc.setLineWidth(0.15);
-  doc.line(ml, 63, W-mr, 63);
-  y = 76;
+  // Rule
+  doc.setDrawColor.apply(doc, rule);
+  doc.setLineWidth(0.3);
+  doc.line(ml, 46, W-mr, 46);
+  y = 56;
 
-  // ── NOMBRE CARD ──
+  // ── NOMBRE ──
   var nombre = v('nombre') || 'Sin nombre';
-  doc.setFillColor(10,22,38); doc.roundedRect(ml, y, cw, 20, 2, 2, 'F');
-  doc.setFillColor.apply(doc, accent); doc.rect(ml, y, 3, 20, 'F');
-  doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
-  doc.setTextColor.apply(doc, dim);
-  doc.text('CLIENTE', ml+9, y+7);
-  doc.setFont('helvetica','bold'); doc.setFontSize(13);
-  doc.setTextColor.apply(doc, blanco);
-  doc.text(nombre, ml+9, y+15);
-  y += 28;
+  doc.setFont('helvetica','normal'); doc.setFontSize(7);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('CLIENTE', ml, y);
+  y += 5;
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.setTextColor.apply(doc, ink);
+  doc.text(nombre, ml, y);
+  y += 4;
+  doc.setDrawColor.apply(doc, rule); doc.setLineWidth(0.3);
+  doc.line(ml, y, W-mr, y);
+  y += 12;
 
   // ── SECTION ──
   function sec(t, g) {
-    chk(24); y += 10;
+    chk(20); y += 8;
     var col = g ? gold : sky;
-    var cdim = g ? goldDim : skyDim;
-    doc.setDrawColor.apply(doc, col); doc.setLineWidth(0.15);
-    doc.line(ml, y, W-mr, y);
-    y += 5;
     doc.setFont('helvetica','bold'); doc.setFontSize(7);
     doc.setTextColor.apply(doc, col);
     doc.text(t.toUpperCase(), ml, y);
-    y += 9;
+    y += 3;
+    doc.setDrawColor.apply(doc, col); doc.setLineWidth(0.25);
+    doc.line(ml, y, W-mr, y);
+    y += 7;
   }
 
   // ── BAR METRIC ──
   function bar(label, key, mx) {
-    mx = mx || 5; chk(13);
+    mx = mx || 5; chk(12);
     var val = valores[key] || 0;
+    // Label
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.setTextColor.apply(doc, soft);
+    doc.setTextColor.apply(doc, ink2);
     doc.text(label, ml, y);
-    var bx=ml+92, bw=50, bh=3.5;
-    doc.setFillColor(18,38,65); doc.roundedRect(bx, y-bh+0.5, bw, bh, 1,1,'F');
-    if (val>0) {
-      doc.setFillColor.apply(doc, sky);
-      doc.roundedRect(bx, y-bh+0.5, bw*(val/mx), bh, 1,1,'F');
+    // Dots track
+    var bx = ml+95, bw = 48;
+    for (var d=0; d<mx; d++) {
+      var filled = d < val;
+      doc.setFillColor.apply(doc, filled ? accent : faint);
+      doc.circle(bx + d*(bw/mx) + 2, y-1.5, 1.8, 'F');
     }
-    doc.setFillColor(14,28,50); doc.roundedRect(bx+bw+3, y-bh+0.5, 13, bh, 1,1,'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
-    doc.setTextColor.apply(doc, blanco);
-    doc.text(val+'/'+mx, bx+bw+9.5, y, {align:'center'});
+    // Value text
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.setTextColor.apply(doc, ink);
+    doc.text(val+' / '+mx, W-mr, y, {align:'right'});
     y += 10;
   }
 
-  // ── KEY-VALUE ROW ──
+  // ── KEY-VALUE ──
   function fila(label, val) {
-    chk(11);
-    doc.setFont('helvetica','normal'); doc.setFontSize(8);
-    doc.setTextColor.apply(doc, dim);
+    chk(10);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, muted);
     doc.text(label, ml, y);
-    var vtext = val || '—';
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.setTextColor.apply(doc, blanco);
-    doc.text(vtext, W-mr, y, {align:'right'});
-    doc.setDrawColor(20,42,72); doc.setLineWidth(0.1);
-    doc.line(ml, y+2.5, W-mr, y+2.5);
-    y += 11;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, ink);
+    doc.text(val || '—', W-mr, y, {align:'right'});
+    y += 9;
   }
 
   // ── TEXT BLOCK ──
   function txt(label, val) {
-    if (!val) return; chk(18);
+    if (!val) return; chk(16);
     if (label) {
       doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
-      doc.setTextColor.apply(doc, dim);
+      doc.setTextColor.apply(doc, muted);
       doc.text(label, ml, y); y += 5;
     }
-    var lines = doc.splitTextToSize(val, cw-8);
-    var bh = lines.length*5+8;
-    doc.setFillColor(10,22,38); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.setTextColor.apply(doc, text_dim);
-    lines.forEach(function(ln) { chk(6); doc.text(ln, ml+5, y+3); y+=5; });
-    y += 10;
+    var lines = doc.splitTextToSize(val, cw);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.setTextColor.apply(doc, ink2);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
+    y += 4;
   }
 
-  // ── GOLD TEXT BLOCK ──
+  // ── GOLD TEXT ──
   function txtG(label, val) {
-    if (!val) return; chk(22);
+    if (!val) return; chk(16);
     doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
     doc.setTextColor.apply(doc, gold);
-    doc.text('· '+label, ml, y); y += 5;
-    var lines = doc.splitTextToSize(val, cw-8);
-    var bh = lines.length*5+8;
-    doc.setFillColor(18,13,4); doc.roundedRect(ml, y-2, cw, bh, 2,2,'F');
-    doc.setDrawColor(58,42,8); doc.setLineWidth(0.12);
-    doc.roundedRect(ml, y-2, cw, bh, 2,2,'S');
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.setTextColor(175,148,92);
-    lines.forEach(function(ln) { chk(6); doc.text(ln, ml+5, y+3); y+=5; });
-    y += 10;
+    doc.text(label, ml, y); y += 5;
+    var lines = doc.splitTextToSize(val, cw);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.setTextColor.apply(doc, ink2);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
+    y += 4;
   }
 
 
@@ -494,6 +492,18 @@ function construirPDF() {
     doc.setTextColor.apply(doc, dim);
     doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición', ml+1, 291);
     doc.text(i+' / '+tp, W-mr, 291, {align:'right'});
+  }
+
+  // ── FOOTER ──
+  var tp = doc.internal.getNumberOfPages();
+  for (var i=1; i<=tp; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(220,224,230); doc.setLineWidth(0.3);
+    doc.line(20, 281, W-20, 281);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
+    doc.setTextColor(150,160,175);
+    doc.text('Strengthlab · @rennzolifts', 20, 287);
+    doc.text(i+' / '+tp, W-20, 287, {align:'right'});
   }
   return doc;
 }
