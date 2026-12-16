@@ -98,7 +98,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <p class="p-sub">Queremos saber cómo viviste este primer mes. Tu experiencia es lo que guía el proceso.</p>
     <div class="p-divider"></div>
     <div class="p-stats">
-      <div class="p-stat"><span class="p-stat-n">15</span><span class="p-stat-l">Preguntas</span></div>
+      <div class="p-stat"><span class="p-stat-n">16</span><span class="p-stat-l">Preguntas</span></div>
       <div class="p-stat"><span class="p-stat-n">01</span><span class="p-stat-l">Mes</span></div>
     </div>
     <button class="p-cta" onclick="mostrarForm()">Comenzar →</button>
@@ -146,7 +146,11 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         <div class="scale-labels"><span>Para nada</span><span>Totalmente</span></div>
       </div>
       <div class="field">
-        <label><span class="fnum">3</span>¿Sientes que necesitas más apoyo en alguna área?</label>
+        <label for="razon-ajuste"><span class="fnum">3</span>¿Por qué elegiste ese número? Cuéntame qué se adaptó bien a tu día a día y qué no.</label>
+        <textarea id="razon-ajuste" placeholder="Horarios, trabajo, tiempo disponible, familia, acceso al gimnasio o a ciertos alimentos..."></textarea>
+      </div>
+      <div class="field">
+        <label><span class="fnum">4</span>¿Sientes que necesitas más apoyo en alguna área?</label>
         <div class="sel-list">
           <button class="sel-item" data-val="Entrenamiento" onclick="selectItem(this,'area')"><span class="sel-dot"></span>Entrenamiento</button>
           <button class="sel-item" data-val="Nutrición" onclick="selectItem(this,'area')"><span class="sel-dot"></span>Nutrición</button>
@@ -156,11 +160,11 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         </div>
       </div>
       <div class="field">
-        <label><span class="fnum">4</span>¿Hubo algo del plan que te costó entender o que no quedó claro?</label>
+        <label><span class="fnum">5</span>¿Hubo algo del plan que te costó entender o que no quedó claro?</label>
         <textarea id="dudas" placeholder="Un ejercicio, una indicación nutricional, cómo organizar los días..."></textarea>
       </div>
       <div class="field">
-        <label><span class="fnum">5</span>¿Hay algo que mejorarías del servicio o que necesitas diferente?</label>
+        <label><span class="fnum">6</span>¿Hay algo que mejorarías del servicio o que necesitas diferente?</label>
         <textarea id="mejora" placeholder="Cualquier feedback es bienvenido. Esto es para mejorar tu experiencia."></textarea>
       </div>
     </div>
@@ -168,12 +172,12 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <div class="sec">
       <p class="sec-label">Progreso y entrenamiento</p>
       <div class="field">
-        <label><span class="fnum">6</span>¿Has sentido algún tipo de progreso físico o de rendimiento en tus entrenamientos?</label>
+        <label><span class="fnum">7</span>¿Has sentido algún tipo de progreso físico o de rendimiento en tus entrenamientos?</label>
         <div class="scale-row" id="scale-progreso"></div>
         <div class="scale-labels"><span>Aún no noto cambios</span><span>Noto mucho progreso</span></div>
       </div>
       <div class="field">
-        <label><span class="fnum">7</span>¿Cuántas veces por semana entrenaste en promedio?</label>
+        <label><span class="fnum">8</span>¿Cuántas veces por semana entrenaste en promedio?</label>
         <div class="sel-list">
           <button class="sel-item" data-val="Ninguna o casi ninguna" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>Ninguna o casi ninguna</button>
           <button class="sel-item" data-val="1–2 veces" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>1–2 veces</button>
@@ -182,12 +186,12 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         </div>
       </div>
       <div class="field">
-        <label><span class="fnum">8</span>¿Qué tan bien pudiste seguir el plan alimentario?</label>
+        <label><span class="fnum">9</span>¿Qué tan bien pudiste seguir el plan alimentario?</label>
         <div class="scale-row" id="scale-nutri"></div>
         <div class="scale-labels"><span>Casi nada</span><span>Muy consistente</span></div>
       </div>
       <div class="field">
-        <label><span class="fnum">9</span>¿Qué situaciones o alimentos se te complicaron más?</label>
+        <label><span class="fnum">10</span>¿Qué situaciones o alimentos se te complicaron más?</label>
         <textarea id="complicacion" placeholder="Fines de semana, salidas, ansiedad, falta de tiempo..."></textarea>
       </div>
     </div>
@@ -195,7 +199,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <div class="sec">
       <p class="sec-label">Cómo te sentiste</p>
       <div class="field">
-        <label><span class="fnum">10</span>¿Cómo describirías tu estado de ánimo y motivación durante este primer mes?</label>
+        <label><span class="fnum">11</span>¿Cómo describirías tu estado de ánimo y motivación durante este primer mes?</label>
         <div class="sel-list">
           <button class="sel-item" data-val="Muy motivado/a, con energía" onclick="selectItem(this,'mood')"><span class="sel-dot"></span>Muy motivado/a, con energía</button>
           <button class="sel-item" data-val="Bien, adaptándome al proceso" onclick="selectItem(this,'mood')"><span class="sel-dot"></span>Bien, adaptándome al proceso</button>
@@ -205,12 +209,12 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         </div>
       </div>
       <div class="field">
-        <label><span class="fnum">11</span>¿Cómo estuvo tu energía y sueño en general?</label>
+        <label><span class="fnum">12</span>¿Cómo estuvo tu energía y sueño en general?</label>
         <div class="scale-row" id="scale-sueno"></div>
         <div class="scale-labels"><span>Muy mal</span><span>Excelente</span></div>
       </div>
       <div class="field">
-        <label><span class="fnum">12</span>¿Hubo algo personal o emocional que influyó en el proceso? Solo si quieres compartirlo.</label>
+        <label><span class="fnum">13</span>¿Hubo algo personal o emocional que influyó en el proceso? Solo si quieres compartirlo.</label>
         <textarea id="emocional" placeholder="Estrés, cambios, algo que te frenó o que te dio impulso..."></textarea>
       </div>
     </div>
@@ -218,7 +222,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <div class="sec gold">
       <p class="sec-label g">Cierre del mes</p>
       <div class="field">
-        <label><span class="fnum g">13</span>Con lo que viviste este mes, ¿recomendarías este servicio a alguien de tu entorno?</label>
+        <label><span class="fnum g">14</span>Con lo que viviste este mes, ¿recomendarías este servicio a alguien de tu entorno?</label>
         <div class="radio-group">
           <label class="radio-item"><input type="radio" name="recomienda" value="Sí, sin dudarlo"> Sí, sin dudarlo</label>
           <label class="radio-item"><input type="radio" name="recomienda" value="Probablemente sí"> Probablemente sí</label>
@@ -227,17 +231,21 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         </div>
       </div>
       <div class="field">
-        <label><span class="fnum g">14</span>¿Por qué razón lo recomendarías (o no)?</label>
+        <label><span class="fnum g">15</span>¿Por qué razón lo recomendarías (o no)?</label>
         <textarea id="razon" placeholder="Qué es lo que más valoras del servicio, o qué necesitaría mejorar..."></textarea>
       </div>
       <div class="field">
-        <label><span class="fnum g">15</span>¿Qué esperas lograr o sentir al terminar los 3 meses?</label>
+        <label><span class="fnum g">16</span>¿Qué esperas lograr o sentir al terminar los 3 meses?</label>
         <textarea id="expectativas" placeholder="Puede ser físico, emocional, un hábito nuevo o cómo quieres sentirte..."></textarea>
       </div>
     </div>
 
     <div class="sec">
       <p class="sec-label">Espacio libre</p>
+      <div class="field">
+        <label for="adherencia">¿Qué añadirías al servicio que sientes que mejoraría tu adherencia?</label>
+        <textarea id="adherencia" placeholder="Algo que te ayudaría a ser más constante con el entrenamiento y la alimentación: recordatorios, más seguimiento, recetas..."></textarea>
+      </div>
       <div class="field">
         <label>¿Algo más que quieras contarme o pedirme?</label>
         <textarea id="libre" placeholder="Este es tu espacio. Sin filtros." style="min-height:100px"></textarea>
@@ -318,6 +326,7 @@ function recolectarRespuestas() {
     ocupacion_act: v('ocupacion-act'),
     acomp: valores.acomp || '',
     ajuste: valores.ajuste || '',
+    razon_ajuste: v('razon-ajuste'),
     area: selecciones.area || '',
     dudas: v('dudas'),
     mejora: v('mejora'),
@@ -331,6 +340,7 @@ function recolectarRespuestas() {
     recomienda: recom ? recom.value : '',
     razon: v('razon'),
     expectativas: v('expectativas'),
+    adherencia: v('adherencia'),
     libre: v('libre')
   };
 }
@@ -521,6 +531,7 @@ function construirPDF() {
   sec('El servicio');
   bar('Calificación del acompañamiento','acomp');
   bar('El plan se ajustó a mi ritmo de vida','ajuste');
+  txt('Por qué eligió ese número',v('razon-ajuste'));
   fila('Área donde necesita más apoyo',selecciones['area']||'—');
   txt('Cosas que no quedaron claras',v('dudas'));
   txt('Sugerencias o mejoras',v('mejora'));
@@ -543,7 +554,8 @@ function construirPDF() {
   txt('Expectativas al terminar los 3 meses',v('expectativas'));
 
   sec('Espacio libre');
-  txt('',v('libre'));
+  txt('Qué añadiría al servicio para mejorar su adherencia',v('adherencia'));
+  txt('Algo más que quiera contar o pedir',v('libre'));
 
   var tp=doc.internal.getNumberOfPages();
   for(var i=1;i<=tp;i++){
