@@ -123,6 +123,14 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         <label>Nombre completo</label>
         <input type="text" id="nombre" placeholder="Tu nombre">
       </div>
+      <div class="field">
+        <label for="ocupacion-ini">¿A qué te dedicabas cuando entraste al programa?</label>
+        <input type="text" id="ocupacion-ini" placeholder="Rol, cargo, profesión o actividad">
+      </div>
+      <div class="field">
+        <label for="ocupacion-act">¿A qué te dedicas actualmente?</label>
+        <input type="text" id="ocupacion-act" placeholder="Rol, cargo, profesión o actividad">
+      </div>
     </div>
 
     <div class="sec">
@@ -239,6 +247,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <div class="submit-area">
       <button class="btn-submit" id="btn-generar" onclick="generarYCompartir()">Generar reporte PDF</button>
       <p class="submit-note" id="submit-note">Se genera el PDF y aparece la opción de compartirlo</p>
+      <p class="submit-note" id="envio-estado" role="status" aria-live="polite" hidden></p>
     </div>
   </div>
 </div>
@@ -246,8 +255,13 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
 <div class="toast" id="toast">Reporte generado</div>
 
 <script>
+// URL de la aplicación web de Google Apps Script (ver apps-script/Codigo.gs).
+// Si queda vacía, el formulario solo genera el PDF y no envía nada.
+var URL_SHEETS = 'https://script.google.com/macros/s/AKfycbwXC6WwI2FLkZZzNSioBhywK5SEGWP--lxTw1NyVR8oy44C5WrnbzTZ-t0N55f0aJX6KQ/exec';
 var valores = {};
 var selecciones = {};
+// Identifica este envío: si la persona genera el PDF otra vez, se actualiza su misma fila.
+var envioId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 var escalas = {
   'scale-acomp':   {max:5, key:'acomp'},
@@ -294,6 +308,56 @@ function volver() {
   window.scrollTo(0,0);
 }
 function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function recolectarRespuestas() {
+  var recom = document.querySelector('input[name="recomienda"]:checked');
+  return {
+    id: envioId,
+    nombre: v('nombre'),
+    ocupacion_ini: v('ocupacion-ini'),
+    ocupacion_act: v('ocupacion-act'),
+    acomp: valores.acomp || '',
+    ajuste: valores.ajuste || '',
+    area: selecciones.area || '',
+    dudas: v('dudas'),
+    mejora: v('mejora'),
+    progreso: valores.progreso || '',
+    freq: selecciones.freq || '',
+    nutri: valores.nutri || '',
+    complicacion: v('complicacion'),
+    mood: selecciones.mood || '',
+    sueno: valores.sueno || '',
+    emocional: v('emocional'),
+    recomienda: recom ? recom.value : '',
+    razon: v('razon'),
+    expectativas: v('expectativas'),
+    libre: v('libre')
+  };
+}
+
+// Envía las respuestas a la planilla. No espera: el PDF se comparte en paralelo.
+async function enviarASheets() {
+  if (!URL_SHEETS) return;
+  var datos = recolectarRespuestas();
+  var hayRespuestas = Object.keys(datos).some(function(k) { return k !== 'id' && datos[k] !== ''; });
+  if (!hayRespuestas) return;
+  var estado = document.getElementById('envio-estado'), cuerpo = JSON.stringify(datos), r, j = null;
+  function mostrar(t) { estado.hidden = false; estado.textContent = t; }
+  mostrar('Enviando tus respuestas…');
+  try {
+    r = await fetch(URL_SHEETS, {method: 'POST', body: cuerpo});
+  } catch (e) {
+    try {
+      await fetch(URL_SHEETS, {method: 'POST', mode: 'no-cors', body: cuerpo});
+      mostrar('Tus respuestas fueron enviadas.');
+    } catch (e2) {
+      mostrar('No se pudieron enviar tus respuestas en línea. Envíame el PDF por WhatsApp.');
+    }
+    return;
+  }
+  try { j = await r.json(); } catch (e) {}
+  mostrar(j && j.ok ? 'Tus respuestas también me llegaron directamente.' : 'No se pudieron enviar tus respuestas en línea. Envíame el PDF por WhatsApp.');
+}
 
 function construirPDF() {
   var jsPDF = window.jspdf.jsPDF;
@@ -448,6 +512,12 @@ function construirPDF() {
   }
 
 
+  if (v('ocupacion-ini') || v('ocupacion-act')) {
+    sec('Sobre ti');
+    txt('A qué te dedicabas al entrar al programa',v('ocupacion-ini'));
+    txt('A qué te dedicas actualmente',v('ocupacion-act'));
+  }
+
   sec('El servicio');
   bar('Calificación del acompañamiento','acomp');
   bar('El plan se ajustó a mi ritmo de vida','ajuste');
@@ -520,6 +590,7 @@ async function generarYCompartir() {
   var fileName='strengthlab-mes1-'+slug+'.pdf';
   var doc=construirPDF();
   var blob=doc.output('blob');
+  enviarASheets();
   var file=new File([blob],fileName,{type:'application/pdf'});
   try {
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -540,6 +611,7 @@ async function generarYCompartir() {
   }
   btn.textContent='Generar reporte PDF';btn.disabled=false;
 }
+if (URL_SHEETS) document.getElementById('submit-note').textContent = 'Se genera el PDF y aparece la opción de compartirlo. Tus respuestas también me llegan directamente.';
 </script>
 </body>
 </html>
