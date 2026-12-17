@@ -345,12 +345,25 @@ function recolectarRespuestas() {
   };
 }
 
+// Convierte el PDF a texto (base64) para mandarlo junto con las respuestas.
+function blobABase64(blob) {
+  return new Promise(function(res, rej) {
+    var lector = new FileReader();
+    lector.onload = function() { res(String(lector.result).split(',')[1] || ''); };
+    lector.onerror = rej;
+    lector.readAsDataURL(blob);
+  });
+}
+
 // Envía las respuestas a la planilla. No espera: el PDF se comparte en paralelo.
-async function enviarASheets() {
+async function enviarASheets(pdfBlob, pdfNombre) {
   if (!URL_SHEETS) return;
   var datos = recolectarRespuestas();
   var hayRespuestas = Object.keys(datos).some(function(k) { return k !== 'id' && datos[k] !== ''; });
   if (!hayRespuestas) return;
+  if (pdfBlob) {
+    try { datos.pdf = await blobABase64(pdfBlob); datos.pdf_nombre = pdfNombre; } catch (e) {}
+  }
   var estado = document.getElementById('envio-estado'), cuerpo = JSON.stringify(datos), r, j = null;
   function mostrar(t) { estado.hidden = false; estado.textContent = t; }
   mostrar('Enviando tus respuestas…');
@@ -602,7 +615,7 @@ async function generarYCompartir() {
   var fileName='strengthlab-mes1-'+slug+'.pdf';
   var doc=construirPDF();
   var blob=doc.output('blob');
-  enviarASheets();
+  enviarASheets(blob, fileName);
   var file=new File([blob],fileName,{type:'application/pdf'});
   try {
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
