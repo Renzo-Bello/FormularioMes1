@@ -98,7 +98,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
     <p class="p-sub">Queremos saber cómo viviste este primer mes. Tu experiencia es lo que guía el proceso.</p>
     <div class="p-divider"></div>
     <div class="p-stats">
-      <div class="p-stat"><span class="p-stat-n">16</span><span class="p-stat-l">Preguntas</span></div>
+      <div class="p-stat"><span class="p-stat-n">23</span><span class="p-stat-l">Preguntas</span></div>
       <div class="p-stat"><span class="p-stat-n">01</span><span class="p-stat-l">Mes</span></div>
     </div>
     <button class="p-cta" onclick="mostrarForm()">Comenzar →</button>
@@ -219,10 +219,59 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
       </div>
     </div>
 
+    <div class="sec">
+      <p class="sec-label">Tu trabajo y tu cuerpo</p>
+      <div class="field">
+        <label><span class="fnum">14</span>¿Cómo es tu jornada de trabajo o estudio?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Paso la mayor parte del día sentado/a" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Paso la mayor parte del día sentado/a</button>
+          <button class="sel-item" data-val="Paso mucho tiempo de pie o caminando" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Paso mucho tiempo de pie o caminando</button>
+          <button class="sel-item" data-val="Mi trabajo es físicamente exigente" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Mi trabajo es físicamente exigente</button>
+          <button class="sel-item" data-val="Tengo turnos u horarios que cambian" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Tengo turnos u horarios que cambian</button>
+          <button class="sel-item" data-val="No trabajo ni estudio por ahora" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>No trabajo ni estudio por ahora</button>
+        </div>
+      </div>
+      <div class="field">
+        <label><span class="fnum">15</span>¿Cuántas horas trabajas o estudias en un día normal?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Menos de 6 horas" onclick="selectItem(this,'horas')"><span class="sel-dot"></span>Menos de 6 horas</button>
+          <button class="sel-item" data-val="Entre 6 y 8 horas" onclick="selectItem(this,'horas')"><span class="sel-dot"></span>Entre 6 y 8 horas</button>
+          <button class="sel-item" data-val="Entre 9 y 10 horas" onclick="selectItem(this,'horas')"><span class="sel-dot"></span>Entre 9 y 10 horas</button>
+          <button class="sel-item" data-val="Más de 10 horas" onclick="selectItem(this,'horas')"><span class="sel-dot"></span>Más de 10 horas</button>
+        </div>
+      </div>
+      <div class="field">
+        <label><span class="fnum">16</span>¿Cuánto afecta tu trabajo a tu energía para entrenar y comer bien?</label>
+        <div class="scale-row" id="scale-trabajo"></div>
+        <div class="scale-labels"><span>Nada</span><span>Mucho</span></div>
+      </div>
+      <div class="field">
+        <label for="trabajo-barreras"><span class="fnum">17</span>¿Qué parte de tu trabajo o tu rutina diaria te hace más difícil cumplir el plan?</label>
+        <textarea id="trabajo-barreras" placeholder="Horarios largos, reuniones, viajes, comer fuera, estrés, poco tiempo libre..."></textarea>
+      </div>
+      <div class="field">
+        <label><span class="fnum">18</span>¿Tienes algún dolor o molestia física en este momento?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="No, ninguno" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>No, ninguno</button>
+          <button class="sel-item" data-val="Sí, leve, no me limita" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, leve, no me limita</button>
+          <button class="sel-item" data-val="Sí, me limita en algunos ejercicios" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, me limita en algunos ejercicios</button>
+          <button class="sel-item" data-val="Sí, me limita también en el día a día" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, me limita también en el día a día</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dolor-detalle"><span class="fnum">19</span>Si tienes dolor o molestia, ¿dónde lo sientes y cuándo aparece?</label>
+        <textarea id="dolor-detalle" placeholder="Espalda baja después de estar sentado/a, rodilla al bajar escaleras, hombro al levantar peso..."></textarea>
+      </div>
+      <div class="field">
+        <label for="mejorar"><span class="fnum">20</span>¿Qué es lo que más te cuesta hoy y más te gustaría mejorar?</label>
+        <textarea id="mejorar" placeholder="Puede ser físico (postura, movilidad, una lesión), de hábitos (dormir, comer ordenado) o de cómo te sientes..."></textarea>
+      </div>
+    </div>
+
     <div class="sec gold">
       <p class="sec-label g">Cierre del mes</p>
       <div class="field">
-        <label><span class="fnum g">14</span>Con lo que viviste este mes, ¿recomendarías este servicio a alguien de tu entorno?</label>
+        <label><span class="fnum g">21</span>Con lo que viviste este mes, ¿recomendarías este servicio a alguien de tu entorno?</label>
         <div class="radio-group">
           <label class="radio-item"><input type="radio" name="recomienda" value="Sí, sin dudarlo"> Sí, sin dudarlo</label>
           <label class="radio-item"><input type="radio" name="recomienda" value="Probablemente sí"> Probablemente sí</label>
@@ -231,11 +280,11 @@ textarea{resize:vertical;min-height:88px;line-height:1.65;}
         </div>
       </div>
       <div class="field">
-        <label><span class="fnum g">15</span>¿Por qué razón lo recomendarías (o no)?</label>
+        <label><span class="fnum g">22</span>¿Por qué razón lo recomendarías (o no)?</label>
         <textarea id="razon" placeholder="Qué es lo que más valoras del servicio, o qué necesitaría mejorar..."></textarea>
       </div>
       <div class="field">
-        <label><span class="fnum g">16</span>¿Qué esperas lograr o sentir al terminar los 3 meses?</label>
+        <label><span class="fnum g">23</span>¿Qué esperas lograr o sentir al terminar los 3 meses?</label>
         <textarea id="expectativas" placeholder="Puede ser físico, emocional, un hábito nuevo o cómo quieres sentirte..."></textarea>
       </div>
     </div>
@@ -277,6 +326,7 @@ var escalas = {
   'scale-progreso':{max:5, key:'progreso'},
   'scale-nutri':   {max:5, key:'nutri'},
   'scale-sueno':   {max:5, key:'sueno'},
+  'scale-trabajo': {max:5, key:'trabajo_impacto'},
 };
 
 function buildScales() {
@@ -337,6 +387,13 @@ function recolectarRespuestas() {
     mood: selecciones.mood || '',
     sueno: valores.sueno || '',
     emocional: v('emocional'),
+    jornada: selecciones.jornada || '',
+    horas: selecciones.horas || '',
+    trabajo_impacto: valores.trabajo_impacto || '',
+    trabajo_barreras: v('trabajo-barreras'),
+    dolor: selecciones.dolor || '',
+    dolor_detalle: v('dolor-detalle'),
+    mejorar: v('mejorar'),
     recomienda: recom ? recom.value : '',
     razon: v('razon'),
     expectativas: v('expectativas'),
@@ -447,8 +504,9 @@ function construirPDF() {
   y += 12;
 
   // ── SECTION ──
+  // Título (18 mm) + el comienzo de su primera respuesta: nunca queda solo al pie de una página.
   function sec(t, g) {
-    chk(20); y += 8;
+    chk(36); y += 8;
     var col = g ? gold : sky;
     doc.setFont('helvetica','bold'); doc.setFontSize(7);
     doc.setTextColor.apply(doc, col);
@@ -546,6 +604,15 @@ function construirPDF() {
   fila('Estado de ánimo y motivación',selecciones['mood']||'—');
   bar('Energía y sueño','sueno');
   txt('Factores personales o emocionales',v('emocional'));
+
+  sec('Tu trabajo y tu cuerpo');
+  fila('Jornada de trabajo o estudio',selecciones['jornada']||'—');
+  fila('Horas de trabajo al día',selecciones['horas']||'—');
+  bar('Cuánto afecta el trabajo a su energía','trabajo_impacto');
+  txt('Qué del trabajo le dificulta cumplir el plan',v('trabajo-barreras'));
+  fila('Dolor o molestia física',selecciones['dolor']||'—');
+  txt('Dónde le duele y cuándo aparece',v('dolor-detalle'));
+  txt('Lo que más le cuesta y quiere mejorar',v('mejorar'));
 
   sec('Cierre del mes',true);
   var recom=document.querySelector('input[name="recomienda"]:checked');
